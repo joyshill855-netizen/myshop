@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyShop - Online Shopping</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f6fa;
+  color: #222;
+}
+
+header {
+  background: #172554;
+  color: white;
+  padding: 20px;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1100px;
+  margin: auto;
+}
+
+nav h2 {
+  margin: 0;
+}
+
+.cart {
+  background: #facc15;
+  color: #111;
+  padding: 10px 16px;
+  border-radius: 8px;
+}
+
+.hero {
+  background: #1e40af;
+  color: white;
+  padding: 45px 20px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 32px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 25px auto;
+  padding: 15px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.product {
+  background: white;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px #ddd;
+}
+
+.product img {
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+}
+
+.price {
+  color: #1e40af;
+  font-weight: bold;
+  font-size: 19px;
+}
+
+button {
+  border: 0;
+  background: #1e40af;
+  color: white;
+  padding: 11px 15px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+#message {
+  padding: 12px;
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 15px;
+}
+
+footer {
+  text-align: center;
+  background: #172554;
+  color: white;
+  padding: 20px;
+  margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<nav>
+<h2>MyShop</h2>
+<div class="cart">
+🛒 Cart: <span id="cartCount">0</span>
+</div>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Welcome to MyShop</h1>
+<p>আপনার পছন্দের পণ্য কিনুন সহজেই</p>
+</section>
+
+<div class="container">
+
+<h2>Our Categories</h2>
+<div id="categories">Loading...</div>
+
+<h2>Our Products</h2>
+<div id="message">Connecting to database...</div>
+
+<div class="products" id="products"></div>
+
+</div>
+
+<footer>
+<p>© 2026 MyShop. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+// SUPABASE CONNECTION
+
+const SUPABASE_URL =
+"https://trxtlbloqrytpceoipvj.supabase.co";
+
+const SUPABASE_KEY =
+"PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+const db = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let cart = [];
+
+
+// LOAD CATEGORIES
+
+async function loadCategories() {
+
+const { data, error } = await db
+.from('categories')
+.select('*');
+
+if (error) {
+document.getElementById('categories').innerText =
+error.message;
+return;
+}
+
+document.getElementById('categories').innerHTML =
+data.map(c =>
+<button style="margin:5px">${c.name}</button>
+).join('');
+
+}
+
+
+// LOAD PRODUCTS
+
+async function loadProducts() {
+
+const message = document.getElementById('message');
+
+const { data, error } = await db
+.from('products')
+.select('*')
+.eq('is_active', true);
+
+if (error) {
+message.innerText = "Database Error: " + error.message;
+return;
+}
+
+if (!data.length) {
+message.innerText = "এখনো কোনো Product যোগ করা হয়নি।";
+return;
+}
+
+message.innerText = data.length + " Products Found";
+
+document.getElementById('products').innerHTML =
+data.map(p => `
+<div class="product">
+
+<img src="${p.image_url || 'https://placehold.co/300x200?text=Product'}">
+
+<h3>${p.name}</h3>
+
+<p>${p.description || ''}</p>
+
+<p class="price">৳ ${p.price}</p>
+
+<p>Stock: ${p.stock}</p>
+
+<button onclick="addToCart('${String(p.id)}')">
+Add to Cart
+</button>
+
+</div>
+`).join('');
+
+}
+
+
+// ADD TO CART
+
+function addToCart(id) {
+
+cart.push(id);
+
+document.getElementById('cartCount').innerText =
+cart.length;
+
+alert('Product Added to Cart!');
+
+}
+
+
+// START
+
+loadCategories();
+loadProducts();
+
+</script>
+
+</body>
+</html>
